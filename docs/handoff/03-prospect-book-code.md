@@ -706,8 +706,9 @@ Actions; the Pages URL added to Supabase Auth redirect URLs) is described in `we
 
 137 SQL files in `supabase/migrations/`, applied through the Supabase MCP `apply_migration`, not the
 CLI. File names are not a reliable order: a September set carries invented timestamps while later
-files carry real apply versions (CLAUDE.md layout note). Two drafts are on disk and not applied:
-`20261011000100` (meeting cron) and `20261117200000` (reconcile snapshot). The other system sharing the
+files carry real apply versions (CLAUDE.md layout note). One draft is on disk and not applied:
+`20261011000100` (meeting cron). `20261117200000` (reconcile snapshot) was applied on 27 Nov under a
+different version number and its file was never renamed (measured 4 Dec). The other system sharing the
 database has migrations with no file here; `reconcile.ts` cannot see them.
 
 ---
@@ -734,8 +735,8 @@ database has migrations with no file here; `reconcile.ts` cannot see them.
 
 `anon` holds (per migration `20260923211125`): select on `pb_removal_reasons`; six columns of
 `pb_rubric_versions`; seven columns of `pb_runs` (pb-score successes only); execute on `pb_board`,
-`pb_dossier`, `pb_lift`, `pb_dashboard`, `pb_reconcile_state` (and `pb_reconcile_latest` when its draft
-migration lands). The grant-audit queries are in CLAUDE.md "Supabase".
+`pb_dossier`, `pb_lift`, `pb_dashboard`, `pb_reconcile_state` and `pb_reconcile_latest` (six; the last
+arrived with the snapshot migration on 27 Nov). The grant-audit queries are in CLAUDE.md "Supabase".
 
 ---
 
@@ -759,7 +760,7 @@ File sizes are large (`index.html` 4,198 lines, `engine.ts` 1,467, `pipedrive_se
 ### 10.2 Top 10 issues (ranked)
 
 1. **The §70 certification rule is bypassed by the webhook attach path (correctness, rule-breaking).**
-   CLAUDE.md §70 rule 4 says a new Pipedrive organisation enters uncertified and is certified only by
+   `CLAUDE.md` ("Another system shares this database", rule 4; `docs/DECISIONS.md` §70) says a new Pipedrive organisation enters uncertified and is certified only by
    `pb_certify_from_roster_cards()` when its org has a Client Journey card. The create path does that
    (`ingest/pipedrive_webhook.ts:700`), but any high-confidence match takes the attach path and sets
    `roster_certified: true` (`:672-681`; written by `_shared/webhook_pure.ts:171-180`). High confidence
@@ -824,8 +825,8 @@ File sizes are large (`index.html` 4,198 lines, `engine.ts` 1,467, `pipedrive_se
     `pb_prospect_board`); `web/index.html:1800-1803` (anonymous readers "read the book"; they cannot
     since 23 Sep); the rubric JSON cites "DECISIONS §50" for the grid ruling
     (`rubric.prospect.v0.1.7.json` `chase_rank_key.ruling`) where CLAUDE.md says §52. Rule 2 (people as
-    roles only) is also broken in code: `core/prospect_types.ts:262` and the 0.1.7 rubric's text name the
-    owner by first name.
+    roles only) is also broken in code: one type file and the 0.1.7 rubric's text name the owner by
+    first name (locations in the confidential companion, `C0`).
 
 Other findings, lower priority:
 - Only 2 of 25 golden fixtures pin the active rubric 0.1.7 (25 pin 0.1.0). Engine unit tests cover
@@ -882,13 +883,13 @@ Other findings, lower priority:
 3. **Layout**: CLAUDE.md does not mention the tracked `pb-score/` bundle directory or `.review/`.
 4. **Rule 4** ("A new version is a new file and a `pb_rubric_versions` row, previewed … before
    activation"): `pb-sync` can activate without preview and overwrite an existing version's spec.
-5. **Rule 2** ("People appear only as roles"): `core/prospect_types.ts:262` and the 0.1.7 rubric's
-   text name the owner by first name.
+5. **Rule 2** ("People appear only as roles"): one type file and the 0.1.7 rubric's text name the
+   owner by first name (locations in `C0`).
 6. **Rubric citations**: the 0.1.7 `chase_rank_key.ruling` and 0.2.1's note cite DECISIONS §50 for
    rulings CLAUDE.md files under §52.
 7. **Secrets table / functions README**: CLAUDE.md says `PB_PIPEDRIVE_API_TOKEN` is set;
    `supabase/functions/README.md:46` says "Not yet set" and `:3` says four functions.
-8. **`web/index.html` public view**: CLAUDE.md (§61) says anon reads only the definer functions and a
+8. **`web/index.html` public view**: `CLAUDE.md` ("Supabase"; `docs/DECISIONS.md` §61) says anon reads only the definer functions and a
    few columns; the page still tells anonymous visitors they can read the whole book.
 9. **Engine header** (`core/engine.ts:12`): "every threshold lives in rubric.prospect.v0.1.json";
    CLAUDE.md's layout names 0.1.7 as active.

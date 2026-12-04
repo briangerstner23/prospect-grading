@@ -8,7 +8,18 @@ The code is specified separately in `03-prospect-book-code.md`.
 source document recorded on its own date, mostly September. Where it differs from the live figures
 in `05-decisions-and-work.md` §4, the live figure is current. (2) "D1" to "D7" in this document
 are the 18 Sep grading review's own decision numbers, written with the key GR. They are not the
-D-numbers of `05-decisions-and-work.md`.
+D-numbers of `05-decisions-and-work.md`. (3) "The brief" in this document means the 9 Sep build
+brief, which is not in the repository; it does not mean the handoff's `README.md`.
+
+**Superseded since this document was written (measured 4 Dec, see `README.md` §3 and `05` §4).**
+The reconcile-snapshot migration is applied and the scheduled reconcile has been green since 27 Nov,
+so §1.4, §4 row 68, §6 item 2, §8 and §8.1 describe a failure that is fixed. The Register has now
+been read directly (`04-register-crosscheck.md`), so "never read" in §3.1, §5, §9 and §11 is out of
+date; the Register is a set of JSON files in the private repository, and the published artifact is a
+stale copy of it. Six public read functions exist, not five. The sales team moved from Pipedrive to
+Orbit CRM in November, which this document does not mention anywhere. Several September counts in
+§2 do not add up among themselves (for example 223 against 224 untiered accounts); they are quoted
+as the ledger recorded them and were not re-derived.
 
 **Read in full:** `CLAUDE.md`, `README.md`, every file in `docs/` (START-HERE, DESIGN, DECISIONS
 4,949 lines, RUNBOOK 2,942 lines, METHOD, PHASE0, PLAN, REPAIR-PLAN, BASELINE, FIT-v0.2-CRITERIA,
@@ -96,7 +107,7 @@ cold-outreach pipeline also lives in the same database under schema `prospect_in
 | 07:00 | `pb-nightly-watchdog` | writes a `failed` run row for any nightly job that left none | CL; RB §15 |
 | 07:30 on the 1st | `pb-monthly-lift` | snapshots the lift-by-cell report, circular and forward | DEC §52, §62 |
 | every 6 h | CI reconcile | declared versus running, from GitHub, no secrets | DEC §34 |
-| **pending** | `pb-meetings` (every 3 min outside 05:00–06:59) and `pb-reconcile-snapshot` (minutes 7/27/47) | both are in unapplied draft migrations | CL; DEC §65, §68 |
+| **pending** | `pb-meetings` (every 3 min outside 05:00–06:59) | in an unapplied draft migration. `pb-reconcile-snapshot` (minutes 7/27/47) was applied on 27 Nov and is active. | CL; DEC §65, §68 |
 
 The order is deliberate: the roster runs before the notes so a card that moved overnight is in the
 same morning's queue, and the notes run before the score so a note read at 05:30 changes the 06:15
@@ -448,7 +459,7 @@ a builder record, measurement or repair. Status: **in force**, **superseded** (b
 | 65 | 4680 | 10 Oct | Daily sales meeting is the review | OWNER: internal meeting read into proposals; a person approves; never public | migration A applied 12 Nov; **cron (B) draft; first real read not recorded** | RB §33 steps 5–8 |
 | 66 | 4703 | 13 Nov | Long meeting read in windows | 40,000-char windows; part-names become "Who is this?" cards | in force (pb-notes v19) | `learnable` column; hand check |
 | 67 | 4781 | 15–17 Nov | Board reads by index | `pb_board()` 6.65 s → 1.05 s | in force | **`pb_lift()` ~25 s, times out for anon** |
-| 68 | 4810 | 17 Nov | Reconcile reads a snapshot | snapshot table + cron + `pb_reconcile_latest()` | **draft, not applied** | **compute size (owner)**; anon on live reconcile |
+| 68 | 4810 | 17 Nov | Reconcile reads a snapshot | snapshot table + cron + `pb_reconcile_latest()` | **applied 27 Nov** (the repository still files it as a draft) | **compute size (owner)**; anon on live reconcile |
 | 69 | 4841 | 20/27 Nov | Board cells restored | `pb_board()` lost its ten cell columns 18 Sep → 27 Nov through a duplicate migration version | applied 27 Nov | a test that `pb_board()` returns every column the page reads |
 | 70 | 4866 | 27 Nov | Two systems, one database | OWNER (points 1, 2, 3, 5): boundary; outreach guard; uncertified new orgs; live sales-stage chip | in force | **61 Unqualified/DNC graded live**; separate login; other system's migrations; 320 candidates keep/reverse |
 
@@ -461,7 +472,7 @@ TB-48), "Book 1", "Build 1", CL-02, and the 16 Sep artifact the contract was wri
 
 ## 5 · Open rulings and pending owner decisions, consolidated
 
-"Register" means the Grading Register (the owner rules there; no session has read it). "Owner"
+"Register" means the Grading Register (the owner rules there; first read directly on 4 Dec, see `04`). "Owner"
 means the owner rules directly, as in DEC §37, §40, §52, §70. Toggles live in R017 unless noted.
 
 | # | Decision | Current default / toggle | Where it lives | Who decides | Sources |
@@ -516,7 +527,7 @@ deadline; **M** = a control or loop that does not run; **L** = hygiene.
 | # | Item | Last recorded state | Sev | Sources |
 |---|---|---|---|---|
 | 1 | **Sales-meeting reader rollout** | steps 1–4 done (migration A applied 12 Nov, pb-notes v19, alias-forget applied 15 Nov, 176 recordings registered, 41 waiting). **Not recorded:** step 5 dry run with the hand check (≤ 2 of 20 wrong), step 6 three real reads reviewed by the owner, step 7 migration B (`pb-meetings` cron), step 8 morning check and anon probe | M | RB §33 table; CL; DEC §65, §66 |
-| 2 | **Reconcile cannot run reliably** | scheduled CI reconcile 500s on anon's 3 s timeout since 14 Nov; the fix (§68 snapshot) is a draft; CI was RED on 9 Nov for four reasons | H | DEC §68; RC `RECON-ci-green` |
+| 2 | **Reconcile could not run reliably (fixed 27 Nov)** | scheduled CI reconcile failed on anon's 3 s timeout from 14 Nov; the §68 snapshot was applied on 27 Nov and CI has been green since. Left to do: rename the migration file to its applied version. | L | DEC §68; RC `RECON-ci-green` |
 | 3 | **Conformance manual rows expire 24 Dec 2026** | every manual row was re-verified 9 Nov; `manual_max_age_days` = 45; `npm test` goes red when they lapse | M | RC JSON |
 | 4 | Ledger rows stale against the live system | `RECON-rule9-view-matches-function` still says the view lacks `sales_meeting` (applied 12 Nov); `RECON-pb-score-bundle-behind-source` names v14 (v15 since 11 Nov); reconcile policy keeps Fathom at `warn` although proof closed 9 Nov | L | RC JSON; CL |
 | 5 | **Nine owner overrides lapse 16–17 Dec 2026** with nothing on the board saying so; five of six override-refusal paths are silent | raised 18 Sep; no later record of a fix (rubric does carry a 14-day "expires soon" setting; whether the board shows it is not recorded) | H | RVD final paragraph; R017 `override` |
@@ -541,7 +552,7 @@ deadline; **M** = a control or loop that does not run; **L** = hygiene.
 | 24 | Nothing stamps the engine version on a read | an engine-only change is invisible in the data | L | BL §1; DEC §10 |
 | 25 | Snapshot gaps 29 Oct and 2–6 Nov | pb-score runs died at the CPU ceiling (fixed v15, 11 Nov); missing nights are permanent | L | RC R4; RB §15 |
 | 26 | Pages publishing | blocked 18 Sep by the environment rule (default branch); §52's "not published as of …" line was never updated; RC (9 Nov) implies `main` is now the default — publishing state unverified | M | DEC §52; RB §28.5; RC `RECON-ci-green` |
-| 27 | Rule-2 residue | FIT names three company domains; a stale public branch (base of an old PR) names an agency; history permanent | H | FIT "Before it can be built"; RVR §6 |
+| 27 | Rule-2 residue | a few leftover identifying strings in one document and one stale branch (listed in the confidential companion, `C0`); history permanent | H | FIT "Before it can be built"; RVR §6 |
 | 28 | 0.2.1 prerequisites | DEC §38 items 1–3; DEC §60 re-audit; GR P2 status quirk | M | §2.11 above |
 | 29 | Briefs and research reads are hand-loaded | no pipeline regenerates `pb_briefs` / `pb_account_reads`; several dossier blocks read them | L | RB §26; CON |
 | 30 | Apollo enrichment blocked | OAuth expired; no credit budget ever confirmed | L | DEC §55; P0 A6 |
@@ -687,7 +698,7 @@ confirm the 06:15 run carried approvals and the anon probe finds no quote. Invar
 | 24 Oct – 10 Nov | pb-score hit the edge CPU ceiling on 11 of 18 nights | reads landed but listings and snapshots were killed; runs left `running`; snapshot nights lost | v15 (11 Nov): write only what moved, snapshots first, 500 if the run row cannot close | RB §15; RC R4 |
 | 7 Nov | The other system attached accounts to 320 identity candidates and applied migrations here | a `pb_` table written by a non-book process; three migrations unfiled until 10 Nov | audited, reversible; boundary ruled 27 Nov | DEC §70; RC |
 | 12 Nov | First dry read of a 93-minute meeting never finished pass 1 inside the ceiling | reader blocked | windows (§66), pb-notes v19 | DEC §66 |
-| from 14 Nov | `pb_reconcile_state()` exceeds anon's 3 s timeout on the shared Micro CPU | scheduled CI reconcile fails | snapshot design drafted (§68), not applied | DEC §68 |
+| 14–27 Nov | `pb_reconcile_state()` exceeded anon's 3 s timeout on the shared Micro CPU | scheduled CI reconcile failed | snapshot design (§68) applied 27 Nov; green since | DEC §68 |
 | 15–17 Nov | Board timeouts as `pb_reads` grew to ~72,000 rows | public board errors | index-driven reads, 6.65 s → 1.05 s | DEC §67 |
 | 21–27 Nov | 16 Pipedrive organisations with no Client Journey card entered as certified prospects | could pass for sales-qualified leads | new orgs uncertified until a card exists | DEC §70 |
 
@@ -695,8 +706,9 @@ confirm the 06:15 run carried approvals and the anon probe finds no quote. Invar
 
 1. **Status documents lie unless they are checked against the running system.** PHASE0, METHOD and
    CL each described a system that was not running on 17 Sep (SS), and CL's versions line has been
-   wrong at least three times since (CL; RVR finding 11). The reconcile exists for this; it is
-   currently failing for a capacity reason (§6 item 2).
+   wrong at least three times since (CL; RVR finding 11). The reconcile script exists to catch this.
+   From 14 Nov its scheduled run timed out at the public role's 3-second limit; it has been green
+   since 27 Nov.
 2. **A success response is not evidence.** `deploy_edge_function` succeeds on a placeholder; a
    `pg_net` self-post verifies as a delivery; a cron "succeeded" only sent a POST (DEC §32A, §29B;
    RB §15). Fetch back and diff; demand external evidence.
@@ -721,7 +733,7 @@ confirm the 06:15 run carried approvals and the anon probe finds no quote. Invar
 | System | Direction | Mechanism | Credential (Vault name only) | State as recorded | Source |
 |---|---|---|---|---|---|
 | Supabase (Postgres, PostgREST, Edge Functions, Auth, Vault, pg_cron, pg_net) | host | one project **shared with other WLIQ systems and the cold-list pipeline**; everything ours is `pb_`; reached only through the MCP or `pg_net`; Micro compute | `PB_SYNC_TOKEN` (the book's own bearer for pb-sync/score/notes and the crons) | live; CPU-bound at peak (§68) | CL "Supabase"; DEC §68, §70 |
-| GitHub | code, CI, Pages, **runtime** | public repo; Actions: test on push, reconcile on push and every 6 h, manual deploy; Pages manual; pinned functions import their source from the raw-content host at run time | `SUPABASE_ACCESS_TOKEN` (repo secret, not set) | the deployed functions depend on commits staying reachable | CL `.github/`; DEC §34, §63; RVR §1 |
+| GitHub | code, CI, Pages, **runtime** | public repo; Actions: test on push, reconcile on push and every 6 h, manual deploy; Pages manual; pinned functions import their source from the raw-content host (whether at deploy time or at each start was not established; `03` §8.3 says deploy time) | `SUPABASE_ACCESS_TOKEN` (repo secret, not set) | the deployed functions depend on commits staying reachable | CL `.github/`; DEC §34, §63; RVR §1 |
 | Pipedrive | read only (inbound) | four v2 webhooks (deal, organization, person, activity) with HTTP Basic; REST reads for the Client Journey roster crawl, notes (`GET /v1/notes`) and the field map | `PB_PIPEDRIVE_API_TOKEN`, `PB_PIPEDRIVE_WEBHOOK_BASIC`, `PB_PIPEDRIVE_FIELD_MAP` | live; certified roster = Client Journey cards; no write-back; an unrelated "Orbit deal sync" webhook in the same account must not be disturbed | RB §5, §22; DEC §6, §64, §70 |
 | Fathom | read only | Standard Webhooks delivery to pb-fathom-webhook (summary, transcript, attendees) kept whole in `pb_webhook_inbox`; operator REST calls for webhook management and back-fill (~10 req/min) | `PB_FATHOM_WEBHOOK_SECRET`; `PB_FATHOM_API_KEY` (operator only) | delivering since 17 Sep, proven 9 Nov | RB §4, §20; RC |
 | Anthropic API | outbound | the extractor in pb-notes (notes, calls, websites, sales meetings) and pb-verify | `PB_ANTHROPIC_API_KEY`; optional `PB_EXTRACTOR_MODEL` (default recorded as `claude-sonnet-5`) | key replaced 10 Nov after a four-week refusal | CL; RB §17 |
@@ -734,7 +746,7 @@ confirm the 06:15 run carried approvals and the anon probe finds no quote. Invar
 | Identity registry (wliq-mdm) | read-only mirror | `pb_mdm_*` tables; proposals carry `origin = 'prospect-book'` | none | registry not signed off | DEC §25 |
 | Client Book (separate repository) | **never imported** | the seed's PRO-10 cross-check reads a keys file at admission time; the systems meet only at promotion | none | — | CL; RB §23; DEC §2 |
 | The cold-list pipeline (`prospect_intake`) | neighbour | reads `pb_outreach_guard` before outreach; must never write `pb_` | admin login (shared) | separate login an open decision | DEC §70 |
-| External documents | reference | the Grading Register (a Claude artifact), the 9 Sep research and build brief, the July ledger, the Three Books log, the 16 Sep artifact, the Blind Test | — | none in the repo; the register never read directly | HO §3; RC `RECON-register-unread` |
+| External documents | reference | the Grading Register (JSON files in the private repository; a published artifact is a stale copy), the 9 Sep research and build brief, the July ledger, the Three Books log, the 16 Sep artifact, the Blind Test | — | none in the repo; the register first read directly on 4 Dec (`04`) | HO §3; RC `RECON-register-unread` |
 
 Functions deployed (CL, as of the 27 Nov webhook deploy; read `list_edge_functions`, not this):
 pb-score v15, pb-notes v19, pb-pipedrive-webhook v4, pb-verify v3, pb-sync v2, pb-fathom-webhook v2,
@@ -801,7 +813,7 @@ commits (CL).
 
 ---
 
-## 11 · PRO numbers (second-hand: the register was never read)
+## 11 · PRO numbers (second-hand; the first-hand check is `04-register-crosscheck.md`)
 
 Everything below is reconstructed from DEC, DES, CL and R017. RC `RECON-register-unread` and GR §7
 say so explicitly; the register wins wherever this disagrees.
@@ -876,8 +888,8 @@ only in their revised forms (1r, 2r).
 
 | Where | What kind of item | Note |
 |---|---|---|
-| FIT, "Before it can be built" item 2 | three company web domains, given as examples of blocked fetches | rule 2 bans agency domains; run `scripts/no_prospect_names.ts` (it matches names, perhaps not domains) |
-| DEC §1 (rows 4, 7), P0 (status words), HO §3, CON `approved_by`, R017 override ruling text | the owner's first name | rule 2 bans staff names; whether the owner's own name counts is the owner's call |
+| One design note | company web domains given as examples | rule 2 bans agency domains; the names check matches names, perhaps not domains. Location in `C0`. |
+| Several documents, one type file and one rubric text | the owner's first name | rule 2 bans staff names; whether the owner's own name counts is the owner's call. Locations in `C0`. |
 | P0 A8, HO §3, RB §6 | the GitHub account handle in the Pages URL | same |
 | A public stale branch (RVR §6) | an agency name | close the old PR, delete the branch; history is permanent |
 
