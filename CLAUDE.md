@@ -271,6 +271,15 @@ web/        board.html — THE WORKING SURFACE (DECISIONS §37, §41, §43): the
             Both are one file each, no build step
 explain/    generate_method.ts → docs/METHOD.md · method_test.ts (fails when stale)
 docs/       DESIGN.md · DECISIONS.md · METHOD.md (generated) · PHASE0.md · RUNBOOK.md
+            handoff/ — THE TEAM HANDOFF (4 Dec 2026): README.md is the brief; 01 the programme map
+            (all three books, every system sharing the database); 02 and 03 the Prospect Book's record
+            and code specification; 04 the Register cross-check; 05 owner decisions, dated deadlines,
+            the ranked work list, live measurements, and where THIS file was wrong on 4 Dec (§5 there);
+            06 how a person connects, deploys, rolls back and is alerted. THE HEADLINE THERE: sales
+            moved from Pipedrive to Orbit CRM in Nov 2026 (owner, 4 Dec) and the book still reads only
+            Pipedrive, so it has stopped learning; re-pointing the intake (read-only) is work item W29.
+            A confidential companion (client side, database inventory, access findings) is held by the
+            owner and is NOT in this repository. ADVISORY; the register governs.
             HANDOFF-2026-09-17.md — start here if you are new: goal, environment, what was
             done, every corrected claim, and an eight-step check that proves you are oriented
             before you build. REPAIR-PLAN.md — the ordered work and the four owner decisions.
