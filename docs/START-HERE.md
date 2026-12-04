@@ -101,6 +101,7 @@ it is green, the record is true. If this file and `reconcile` disagree, **`recon
 | The design | `docs/DESIGN.md` |
 | What was true on a known-good date | `docs/STATE-SNAPSHOT-2026-09-17.md` |
 | An orientation walkthrough | `docs/HANDOFF-2026-09-17.md` |
+| **The whole programme, for a team taking it over** (4 Dec 2026): the brief, every system and where it lives, owner decisions, dated deadlines, the ranked work list, live measurements | `docs/handoff/README.md` |
 
 ### Two quirks of `docs/DECISIONS.md` that will confuse you
 
